@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\Services\TaskServiceInterface;
 use App\Http\Requests\StoreOrUpdateTaskRequest;
 use App\Models\Task;
 use Illuminate\Http\RedirectResponse;
@@ -9,9 +10,23 @@ use Illuminate\View\View;
 
 class TaskController extends Controller
 {
+    /**
+     * @var TaskServiceInterface
+     */
+    private $taskService;
+
+    /**
+     * TaskController constructor.
+     *
+     * @param TaskServiceInterface $taskService
+     */
+    public function __construct(TaskServiceInterface $taskService)
+    {
+        $this->taskService = $taskService;
+    }
     public function index(): View
     {
-        $tasks = Task::latest()->get();
+        $tasks = $this->taskService->all();
 
         return view('tasks.index', compact('tasks'));
     }
@@ -25,11 +40,7 @@ class TaskController extends Controller
     {
         $validated = $request->validated();
 
-        Task::create([
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'is_completed' => false,
-        ]);
+        $this->taskService->create($validated);
 
         return redirect()->route('tasks.index')->with('success', 'Task created.');
     }
@@ -43,18 +54,14 @@ class TaskController extends Controller
     {
         $validated = $request->validated();
 
-        $task->update([
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'is_completed' => $request->boolean('is_completed'),
-        ]);
+        $this->taskService->update($task->id, $validated);
 
         return redirect()->route('tasks.index')->with('success', 'Task updated.');
     }
 
     public function delete(Task $task): RedirectResponse
     {
-        $task->delete();
+        $this->taskService->delete($task->id);
 
         return redirect()->route('tasks.index')->with('success', 'Task deleted.');
     }
