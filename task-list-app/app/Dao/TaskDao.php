@@ -19,19 +19,18 @@ class TaskDao implements TaskDaoInterface
 
     public function create(array $data)
     {
-        return Task::create($data);
+        Task::create($data);
     }
 
     public function update($id, array $data)
     {
         $task = $this->find($id);
         $task->update($data);
-        return $task;
     }
 
     public function delete($id)
     {
         $task = $this->find($id);
-        return $task->delete();
+        $task->delete();
     }
 }
